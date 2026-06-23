@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// --- NextAuth 兼容模型 ---
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model User {
+  id             String           @id @default(cuid())
+  name           String?
+  email          String?          @unique
+  emailVerified  DateTime?
+  image          String?
+  passwordHash   String?
+  accounts       Account[]
+  sessions       Session[]
+  books          Book[]
+  reviewProgress ReviewProgress[]
+  createdAt      DateTime         @default(now())
+}
+
+model Book {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  author    String?
+  publisher String?
+  isbn      String?
+  coverUrl  String?
+  chapters  Chapter[]
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, isbn])
+}
+
+model Chapter {
+  id              String           @id @default(cuid())
+  bookId          String
+  title           String
+  outline         String           @default("")
+  order           Int
+  pointsGenerated Boolean          @default(false)
+  book            Book             @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  knowledgePoints KnowledgePoint[]
+  createdAt       DateTime         @default(now())
+
+  @@unique([bookId, order])
+}
+
+model KnowledgePoint {
+  id         String              @id @default(cuid())
+  chapterId  String
+  name       String
+  importance Int
+  difficulty String
+  summary    String?
+  order      Int
+  chapter    Chapter             @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  cache      KnowledgePointCache?
+  progress   ReviewProgress[]
+  createdAt  DateTime            @default(now())
+}
+
+model KnowledgePointCache {
+  id               String         @id @default(cuid())
+  knowledgePointId String         @unique
+  explanation      String?
+  extension        String?
+  explanationAt    DateTime?
+  extensionAt      DateTime?
+  knowledgePoint   KnowledgePoint @relation(fields: [knowledgePointId], references: [id], onDelete: Cascade)
+}
+
+model ReviewProgress {
+  id               String         @id @default(cuid())
+  userId           String
+  knowledgePointId String
+  status           String         @default("unreviewed")
+  updatedAt        DateTime       @updatedAt
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  knowledgePoint   KnowledgePoint @relation(fields: [knowledgePointId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, knowledgePointId])
+}
