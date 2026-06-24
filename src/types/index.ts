@@ -45,6 +45,8 @@ export interface KnowledgePointItem {
   reviewStatus: ReviewStatus
   hasExplanation: boolean
   hasExtension: boolean
+  nextReviewAt?: string | null
+  reviewCount?: number
 }
 
 export interface ChapterWithProgress {
@@ -55,4 +57,5 @@ export interface ChapterWithProgress {
   totalPoints: number
   completedPoints: number
   progressPercent: number
+  duePoints?: number
 }

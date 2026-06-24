@@ -10,7 +10,8 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const pathname = usePathname()
 
   const tabs = [
-    { href: "/books", label: "书籍", icon: Home },
+    { href: "/", label: "首页", icon: Home },
+    { href: "/books", label: "书籍", icon: BookOpen },
     { href: "/profile", label: "我的", icon: User },
   ]
 
@@ -18,7 +19,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     <div className="flex flex-col min-h-screen">
       <header className="sticky top-0 z-50 bg-white border-b border-stone-200">
         <div className="flex items-center justify-between px-4 h-14 max-w-4xl mx-auto w-full">
-          <Link href="/books" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-emerald-700" />
             <span className="font-semibold text-lg">复习助手</span>
           </Link>

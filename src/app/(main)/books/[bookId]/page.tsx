@@ -80,6 +80,12 @@ export default async function BookDetailPage({
             ).length
             const pct = total > 0 ? Math.round((completed / total) * 100) : 0
 
+            // 计算到期待复习数量
+            const now = new Date()
+            const dueCount = chapter.knowledgePoints.filter((kp) =>
+              kp.progress[0]?.nextReviewAt && new Date(kp.progress[0].nextReviewAt) <= now
+            ).length
+
             return (
               <Link key={chapter.id} href={`/books/${book.id}/chapters/${chapter.id}`}>
                 <Card className="hover:border-emerald-200 transition-colors cursor-pointer">
@@ -89,6 +95,11 @@ export default async function BookDetailPage({
                         <h3 className="font-medium text-sm truncate">{chapter.title}</h3>
                         {chapter.pointsGenerated && (
                           <Badge variant="secondary" className="text-xs">已生成</Badge>
+                        )}
+                        {dueCount > 0 && (
+                          <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-[10px] px-1.5">
+                            {dueCount} 待复习
+                          </Badge>
                         )}
                       </div>
                       {chapter.pointsGenerated && total > 0 ? (

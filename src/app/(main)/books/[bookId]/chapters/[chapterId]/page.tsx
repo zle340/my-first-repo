@@ -53,7 +53,14 @@ export default function ChapterReviewPage() {
     const data = await res.json()
     setChapterTitle(data.chapterTitle)
     setGenerated(data.generated)
-    setPoints(data.points || [])
+    setPoints((data.points || []).sort((a: any, b: any) => {
+      const aDue = a.nextReviewAt ? new Date(a.nextReviewAt).getTime() : 0
+      const bDue = b.nextReviewAt ? new Date(b.nextReviewAt).getTime() : 0
+      const now = Date.now()
+      const aOverdue = aDue > 0 && aDue <= now ? 1 : 0
+      const bOverdue = bDue > 0 && bDue <= now ? 1 : 0
+      return bOverdue - aOverdue || b.importance - a.importance
+    }))
     setLoading(false)
   }, [chapterId])
 

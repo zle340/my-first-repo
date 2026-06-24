@@ -42,6 +42,8 @@ export async function GET(
     reviewStatus: kp.progress[0]?.status || "unreviewed",
     hasExplanation: !!kp.cache?.explanation,
     hasExtension: !!kp.cache?.extension,
+    nextReviewAt: kp.progress[0]?.nextReviewAt?.toISOString() || null,
+    reviewCount: kp.progress[0]?.reviewCount || 0,
   }))
 
   return NextResponse.json({
